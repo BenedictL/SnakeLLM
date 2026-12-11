@@ -24,8 +24,8 @@ PLAN RAG                             EXECUTE RAG
            PipelineSpec JSON
            (validated by pydantic)
                    ▼
-            → TM2 (Pipeline Engineer)
-              generates Snakefile
+            → pipeline/assembler.py
+              renders Snakefile + config.yaml
 ```
 
 ---
@@ -70,7 +70,7 @@ python main.py demo
 ```
 snakellm/
 ├── core/
-│   └── schema.py              # PipelineSpec pydantic models (shared with TM2)
+│   └── schema.py              # PipelineSpec pydantic models (the LLM ↔ assembler contract)
 ├── llm/
 │   ├── plan_rag.py            # Plan RAG: workflow patterns + tool relationships
 │   ├── execute_rag.py         # Execute RAG: BioContainers container URIs
@@ -78,10 +78,15 @@ snakellm/
 │   └── inference.py           # Main generation engine (two-call LLM pipeline)
 ├── data/
 │   ├── workflows/             # Workflow pattern .md docs (Plan RAG knowledge base)
-│   ├── tools/                 # Tool profile .md docs (Plan RAG)
+│   ├── tools/                 # Tool profile .md docs (Plan RAG) — currently empty, planned
 │   ├── biocontainers/         # BioContainers JSON records (Execute RAG)
 │   └── chroma/                # ChromaDB vector stores (auto-generated)
-├── tests/
+├── pipeline/
+│   ├── assembler.py           # PipelineSpec → Snakefile + config.yaml (Jinja2)
+│   └── templates/             # snakefile.j2, config.j2
+├── benchmark/                 # Evaluation framework (see benchmark/README.md)
+├── tests/                     # pytest suite (schema, assembler, snakemake dry-run)
+├── generate_snakefile.py      # Standalone spec → Snakefile CLI
 ├── main.py                    # CLI entry point
 └── requirements.txt
 ```
@@ -90,7 +95,7 @@ snakellm/
 
 ## Output
 
-`generate` produces a `pipeline_spec.json` — the PipelineSpec schema agreed with TM2:
+`generate` produces a `pipeline_spec.json` — a `PipelineSpec` (defined in `core/schema.py`):
 
 ```json
 {
@@ -104,7 +109,10 @@ snakellm/
 }
 ```
 
-Hand this file to TM2. They consume it to generate the Snakefile.
+Render it into a runnable workflow with:
+```bash
+python generate_snakefile.py pipeline_spec.json   # → output/<name>/Snakefile + config.yaml
+```
 
 ---
 
@@ -121,9 +129,24 @@ python main.py setup
 
 ---
 
+## Testing
+
+```bash
+pip install pytest pydantic jinja2 snakemake
+pytest                     # 74 tests; the dry-run tests need `snakemake` on PATH
+pytest -m "not dry_run"    # skip the snakemake dry-run tests
+```
+
+The dry-run tests assemble a Snakefile from `tests/fixtures/rna_seq_pe.json` and
+check that `snakemake --dry-run` accepts it (valid syntax, resolvable wildcards,
+acyclic DAG). CI runs the same suite on every push (`.github/workflows/tests.yml`).
+
 ## Evaluation
 
-To measure RAG quality (schema pass rate, tool accuracy):
+To measure RAG quality across models and RAG conditions, use the benchmark
+framework (needs API keys; see [`benchmark/README.md`](benchmark/README.md)):
 ```bash
-python tests/benchmark.py
+python -m benchmark.runner --dry-run   # preview the run matrix, no API calls
+python -m benchmark.runner             # full benchmark
+python -m benchmark.analyse            # summary tables
 ```

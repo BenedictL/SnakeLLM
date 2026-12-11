@@ -22,7 +22,7 @@ from pathlib import Path
 
 class TestRender:
 
-    @pytest.fixture(scope="class")
+    @pytest.fixture
     def rendered(self, spec_rna_seq):
         from pipeline.assembler import render
         snakefile, config = render(spec_rna_seq, source_name="test")
@@ -93,7 +93,7 @@ class TestRender:
 
 class TestSnakefileContent:
 
-    @pytest.fixture(scope="class")
+    @pytest.fixture
     def snakefile(self, spec_rna_seq):
         from pipeline.assembler import render
         sf, _ = render(spec_rna_seq)
@@ -151,7 +151,7 @@ class TestSnakefileContent:
 
 class TestConfigYaml:
 
-    @pytest.fixture(scope="class")
+    @pytest.fixture
     def config(self, spec_rna_seq):
         from pipeline.assembler import render
         _, cfg = render(spec_rna_seq)
