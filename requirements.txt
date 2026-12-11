@@ -2,7 +2,7 @@
 # Install with: pip install -r requirements.txt
 
 # ── LLM PROVIDERS ─────────────────────────────────────────────────
-anthropic>=0.34.0           # Claude (Sonnet 4.6 / Opus 4.6)
+anthropic>=0.34.0           # Claude (Anthropic API)
 openai>=1.40.0              # GPT-4o (optional)
 google-generativeai>=0.8.0  # Gemini (optional)
 

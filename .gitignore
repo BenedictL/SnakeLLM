@@ -58,9 +58,8 @@ test_out/
 test_smk_dir/
 testinghard/
 
-# TM3 infra files (managed in TM3's own branch — merged via PR)
+# Infra / scratch directories
 profiles/
-.github/
 dist/
 scripts/
 specs/

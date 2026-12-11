@@ -153,7 +153,7 @@ def cmd_generate(args):
         json.dump(spec_json, f, indent=2)
 
     log.info(f"\n✓ PipelineSpec saved to: {output_path}")
-    log.info("  → Hand this file to TM2 (Pipeline Engineer) to generate the Snakefile")
+    log.info("  → Render it with: python generate_snakefile.py <spec.json>")
 
     return spec
 

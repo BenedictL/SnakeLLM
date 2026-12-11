@@ -40,7 +40,7 @@ results/
 ## Usage
 
 ```bash
-# Full benchmark (all 288/360 runs)
+# Full benchmark (all 288 runs)
 python -m benchmark.runner
 
 # Single model only

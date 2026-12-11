@@ -1,0 +1,23 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/workflows/tests.yml
+      # Tests only need the schema/assembler deps + snakemake, not torch/chromadb.
+      - name: Install test dependencies
+        run: pip install pytest pydantic jinja2 snakemake
+      - name: Run tests
+        run: pytest -rs 2>&1 | tee pytest.out; exit ${PIPESTATUS[0]}
+      - name: Fail if the snakemake dry-run tests were skipped
+        run: "! grep -qi 'skipped' pytest.out"
